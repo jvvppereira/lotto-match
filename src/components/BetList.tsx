@@ -5,6 +5,7 @@ interface BetListProps {
   drawNumbers: number[];
   onAddBet: () => void;
   onAddNumber: (betId: string, number: number) => void;
+  onRemoveNumber: (betId: string, number: number) => void;
   onRemoveBet: (betId: string) => void;
 }
 
@@ -13,6 +14,7 @@ export function BetList({
   drawNumbers,
   onAddBet,
   onAddNumber,
+  onRemoveNumber,
   onRemoveBet,
 }: BetListProps) {
   return (
@@ -22,8 +24,8 @@ export function BetList({
           <div>
             <h2 className="text-xl font-semibold text-gray-800">Suas apostas</h2>
             <p className="text-xs text-gray-500 mt-1">
-              Preencha os 6 números de cada cartela e confira os acertos no
-              sorteio.
+              Preencha de 6 a 15 números em cada cartela. Marque os acertos em
+              verde ao preencher o sorteio.
             </p>
           </div>
           <button
@@ -50,44 +52,50 @@ export function BetList({
           </button>
         </div>
 
-        {bets.length === 0 ? (
-          <div className="text-center py-20">
-            <div
-              className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 border border-gray-200 mb-4"
+        <div className="grid grid-cols-3 gap-6">
+          {bets.map((bet) => (
+            <BetCard
+              key={bet.id}
+              id={bet.id}
+              numbers={bet.numbers}
+              drawNumbers={drawNumbers}
+              onAddNumber={onAddNumber}
+              onRemoveNumber={onRemoveNumber}
+              onRemoveBet={onRemoveBet}
+            />
+          ))}
+
+          {/* Card "em branco" com + para adicionar nova cartela — sempre presente */}
+          <button
+            type="button"
+            onClick={onAddBet}
+            aria-label="Adicionar nova cartela"
+            className="flex flex-col items-center justify-center gap-2 p-6 rounded-8 border-2 border-dashed border-gray-400 bg-white hover:border-accent hover:bg-accent/10 transition-all duration-200 active:scale-95"
+          >
+            <svg
+              width="32"
+              height="32"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                <line x1="3" y1="9" x2="21" y2="9" />
-                <line x1="9" y1="21" x2="9" y2="9" />
-              </svg>
-            </div>
-            <p className="text-gray-500 text-sm">
-              Nenhuma cartela adicionada ainda. Clique em <b>Nova cartela</b>
-              para começar.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {bets.map((bet) => (
-              <BetCard
-                key={bet.id}
-                id={bet.id}
-                numbers={bet.numbers}
-                drawNumbers={drawNumbers}
-                onAddNumber={onAddNumber}
-                onRemoveBet={onRemoveBet}
-              />
-            ))}
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            <span className="text-sm font-medium text-gray-600">
+              Nova cartela
+            </span>
+          </button>
+        </div>
+
+        {bets.length === 0 && (
+          <div className="mt-8 text-center text-gray-500 text-sm">
+            Nenhuma cartela adicionada ainda. Clique no card <b>+ Nova cartela</b>
+            para começar.
           </div>
         )}
       </div>

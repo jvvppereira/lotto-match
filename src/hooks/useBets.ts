@@ -44,6 +44,21 @@ export function useBets() {
     );
   }, []);
 
+  const removeNumberFromBet = useCallback(
+    (betId: string, number: number) => {
+      setBets((prev) =>
+        prev.map((bet) => {
+          if (bet.id !== betId) return bet;
+          return {
+            ...bet,
+            numbers: bet.numbers.filter((n) => n !== number),
+          };
+        })
+      );
+    },
+    []
+  );
+
   const setDrawNumber = useCallback((index: number, value: number) => {
     setDrawState((prev) => {
       const next = [...prev];
@@ -80,6 +95,7 @@ export function useBets() {
     addBet,
     removeBet,
     addNumberToBet,
+    removeNumberFromBet,
     setDrawNumber,
     clearDraw,
     clearBets,

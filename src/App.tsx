@@ -12,6 +12,7 @@ export function App() {
     addBet,
     removeBet,
     addNumberToBet,
+    removeNumberFromBet,
     setDrawNumber,
     clearDraw,
     clearBets,
@@ -44,6 +45,7 @@ export function App() {
         drawNumbers={draw}
         onAddBet={addBet}
         onAddNumber={addNumberToBet}
+        onRemoveNumber={removeNumberFromBet}
         onRemoveBet={removeBet}
       />
 
