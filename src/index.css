@@ -3,15 +3,12 @@
 @theme {
   --color-accent: #0079bf;
   --color-accent-hover: #005f96;
-  --color-accent-bg: rgba(0, 121, 191, 0.1);
-  --color-accent-border: rgba(0, 121, 191, 0.4);
+  --color-accent-bg: rgba(0, 121, 191, 0.15);
 
   --color-board-bg: #ebecf0;
   --color-card-bg: #ffffff;
   --color-card-border: #dcdde1;
   --color-card-border-hover: #c4c6ca;
-  --color-card-shadow: 0 1px 2px rgba(9, 30, 66, 0.12);
-  --color-card-shadow-hover: 0 4px 8px rgba(9, 30, 66, 0.16);
 
   --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-heading: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -39,20 +36,24 @@ body {
 }
 
 .board {
-  background: var(--board-bg);
+  background-color: var(--color-board-bg);
 }
 
 .cartela-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
+  background-color: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
   border-radius: 6px;
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--tw-shadow, 0 1px 2px rgba(9, 30, 66, 0.12));
   transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .cartela-card:hover {
-  box-shadow: var(--card-shadow-hover);
-  border-color: var(--card-border-hover);
+  box-shadow: 0 4px 8px rgba(9, 30, 66, 0.16);
+  border-color: var(--color-card-border-hover);
+}
+
+.accent-hover-bg:hover {
+  background-color: var(--color-accent-hover);
 }
 
 h1,

@@ -30,7 +30,7 @@ export function BetList({
             type="button"
             onClick={onAddBet}
             aria-label="Nova cartela"
-            className="flex items-center gap-2 bg-accent text-white px-4 py-2.5 rounded-lg text-sm font-medium shadow-sm hover:bg-accent-hover transition-colors active:scale-95"
+            className="flex items-center gap-2 bg-accent text-white px-4 py-2.5 rounded-lg text-sm font-medium shadow-sm accent-hover-bg transition-colors active:scale-95"
           >
             <svg
               width="16"
