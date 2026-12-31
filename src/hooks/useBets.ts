@@ -1,0 +1,88 @@
+import { useState, useCallback } from 'react';
+import type { Bet } from '../types';
+import {
+  countMatches,
+  prizeTier,
+  formatNumber,
+} from '../utils/validate';
+
+export interface BetResult {
+  id: string;
+  numbers: number[];
+  matches: number;
+  tier: 'sena' | 'quina' | 'quadra' | 'none';
+  formattedNumbers: string[];
+}
+
+export function useBets() {
+  const [bets, setBets] = useState<Bet[]>([
+    { id: crypto.randomUUID(), numbers: [1, 2, 3, 4, 5, 6] },
+  ]);
+  const [draw, setDrawState] = useState<number[]>([]);
+
+  const addBet = useCallback(() => {
+    setBets((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), numbers: [] },
+    ]);
+  }, []);
+
+  const removeBet = useCallback((id: string) => {
+    setBets((prev) => prev.filter((b) => b.id !== id));
+  }, []);
+
+  const addNumberToBet = useCallback((betId: string, number: number) => {
+    setBets((prev) =>
+      prev.map((bet) => {
+        if (bet.id !== betId) return bet;
+        if (bet.numbers.includes(number)) return bet;
+        return {
+          ...bet,
+          numbers: [...bet.numbers, number].sort((a, b) => a - b),
+        };
+      })
+    );
+  }, []);
+
+  const setDrawNumber = useCallback((index: number, value: number) => {
+    setDrawState((prev) => {
+      const next = [...prev];
+      next[index] = value;
+      return next;
+    });
+  }, []);
+
+  const clearDraw = useCallback(() => {
+    setDrawState([]);
+  }, []);
+
+  const clearBets = useCallback(() => {
+    setBets([]);
+  }, []);
+
+  const results: BetResult[] = bets.map((bet) => {
+    const matches = countMatches(bet.numbers, draw);
+    return {
+      id: bet.id,
+      numbers: bet.numbers,
+      matches,
+      tier: prizeTier(matches),
+      formattedNumbers: bet.numbers.map(formatNumber),
+    };
+  });
+
+  const hasValidDraw = draw.length === 6 && new Set(draw).size === 6;
+
+  return {
+    bets,
+    draw,
+    results,
+    addBet,
+    removeBet,
+    addNumberToBet,
+    setDrawNumber,
+    clearDraw,
+    clearBets,
+    hasValidDraw,
+  };
+}
