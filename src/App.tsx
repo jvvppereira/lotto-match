@@ -24,8 +24,8 @@ export function App() {
   }, [clearDraw, clearBets]);
 
   return (
-    <div className="py-8">
-      <header className="mb-10">
+    <div className="py-8 flex-1 overflow-y-auto px-4">
+      <header className="mb-8 max-w-7xl mx-auto">
         <h1 className="text-4xl font-bold text-gray-900 tracking-tight">Lotto Match</h1>
         <p className="text-gray-600 mt-2">
           Confira suas apostas da Mega Sena da Virada e descubra quantos números acertou.
