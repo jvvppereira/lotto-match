@@ -17,19 +17,18 @@ export function NumberInput({
   placeholder = '',
   onPaste,
 }: NumberInputProps) {
-  const displayValue = value === '' ? '' : String(value).padStart(2, '0');
+  const displayValue = value === '' ? '' : String(value);
 
   return (
     <input
       type="text"
       inputMode="numeric"
-      maxLength={2}
       value={displayValue}
       onChange={(e) => {
         const raw = e.target.value.replace(/\D/g, '');
         const num = raw === '' ? '' : parseInt(raw, 10);
-        if (typeof num === 'number' && !Number.isNaN(num)) {
-          e.target.value = String(Math.min(60, Math.max(1, num)));
+        if (raw !== '' && (typeof num !== 'number' || Number.isNaN(num) || num < 1 || num > 60)) {
+          e.target.value = raw.slice(0, -1);
         }
         onChange(e);
       }}

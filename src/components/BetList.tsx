@@ -22,7 +22,7 @@ export function BetList({
   return (
     <section className="board flex-1 overflow-y-auto p-8 min-h-[400px]">
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center mb-8">
           <div>
             <h2 className="text-xl font-semibold text-gray-800">Suas apostas</h2>
             <p className="text-xs text-gray-500 mt-1">
@@ -30,28 +30,6 @@ export function BetList({
               verde ao preencher o sorteio.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onAddBet}
-            aria-label="Nova cartela"
-            className="flex items-center gap-2 bg-accent text-white px-4 py-2.5 rounded-lg text-sm font-medium shadow-sm accent-hover-bg transition-colors active:scale-95"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-            + Nova cartela
-          </button>
         </div>
 
         {/* Grid sempre 3 colunas, com altura para mostrar ~3 linhas e scroll */}
