@@ -15,9 +15,7 @@ export interface BetResult {
 }
 
 export function useBets() {
-  const [bets, setBets] = useState<Bet[]>([
-    { id: crypto.randomUUID(), numbers: [1, 2, 3, 4, 5, 6] },
-  ]);
+  const [bets, setBets] = useState<Bet[]>([]);
   const [draw, setDrawState] = useState<number[]>([]);
 
   const addBet = useCallback(() => {

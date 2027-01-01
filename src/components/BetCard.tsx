@@ -64,7 +64,11 @@ export function BetCard({
       for (const n of toAdd) {
         onAddNumber(id, n);
       }
-      setEmptyValues(Array.from<string>({ length: Math.max(0, MAX_NUMBERS - numbers.length - toAdd.length) }).fill(''));
+      setEmptyValues(
+        Array.from<string>({
+          length: Math.max(0, MAX_NUMBERS - numbers.length - toAdd.length),
+        }).fill('')
+      );
       setNewNum('');
     }
   };
@@ -106,7 +110,10 @@ export function BetCard({
     setEmptyValues((prev) => prev.map((v) => (v === String(newNum) ? '' : v)));
   };
 
-  const handleEditSlot = (original: number, e: React.FocusEvent<HTMLInputElement>) => {
+  const handleEditSlot = (
+    original: number,
+    e: React.FocusEvent<HTMLInputElement>
+  ) => {
     const raw = e.target.value.replace(/\D/g, '');
     const num = raw === '' ? original : parseInt(raw, 10);
     if (!isValidNumber(num)) return;
@@ -121,6 +128,7 @@ export function BetCard({
   };
 
   const isComplete = numbers.length >= MIN_NUMBERS;
+  const canRemove = numbers.length > MIN_NUMBERS;
 
   return (
     <article className="cartela-card p-4 flex flex-col gap-3">
@@ -161,12 +169,12 @@ export function BetCard({
               <input
                 type="text"
                 inputMode="numeric"
-                value={String(n).padStart(2, '0')}
+                defaultValue={String(n).padStart(2, '0')}
                 maxLength={2}
-                readOnly
                 onBlur={(e) => handleEditSlot(n, e)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                  if (e.key === 'Enter')
+                    (e.target as HTMLInputElement).blur();
                 }}
                 onPaste={handlePaste}
                 className={`w-10 h-10 rounded-lg border text-center text-sm font-mono transition-all duration-200 ${
@@ -179,8 +187,13 @@ export function BetCard({
               <button
                 type="button"
                 onClick={() => handleRemove(n)}
+                disabled={!canRemove}
                 aria-label={`Remover ${String(n).padStart(2, '0')}`}
-                className="flex -m-1.5 p-1.5 text-gray-400 hover:text-red-600 transition-colors"
+                className={`flex -m-1.5 p-1.5 rounded-sm transition-colors ${
+                  !canRemove
+                    ? 'text-gray-300 cursor-not-allowed opacity-50'
+                    : 'text-gray-400 hover:text-red-600 hover:bg-red-50'
+                }`}
                 title="Remover número"
               >
                 <span className="sr-only">Remover número</span>

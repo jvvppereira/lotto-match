@@ -18,7 +18,7 @@ export function BetList({
   onRemoveBet,
 }: BetListProps) {
   return (
-    <section className="board flex-1 overflow-y-auto p-8">
+    <section className="board flex-1 overflow-y-auto p-8 min-h-[400px]">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -52,7 +52,8 @@ export function BetList({
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-6">
+        {/* Grid sempre 3 colunas, com altura para mostrar ~3 linhas e scroll */}
+        <div className="grid grid-cols-3 gap-6 min-h-[500px]">
           {bets.map((bet) => (
             <BetCard
               key={bet.id}
@@ -70,15 +71,15 @@ export function BetList({
             type="button"
             onClick={onAddBet}
             aria-label="Adicionar nova cartela"
-            className="flex flex-col items-center justify-center gap-2 p-6 rounded-8 border-2 border-dashed border-gray-400 bg-white hover:border-accent hover:bg-accent/10 transition-all duration-200 active:scale-95"
+            className="flex flex-col items-center justify-center gap-2 p-8 rounded-8 border-2 border-dashed border-gray-400 bg-white hover:border-accent hover:bg-accent/10 transition-all duration-200 active:scale-95"
           >
             <svg
-              width="32"
-              height="32"
+              width="40"
+              height="40"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.5"
+              strokeWidth="3"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
@@ -86,7 +87,7 @@ export function BetList({
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            <span className="text-sm font-medium text-gray-600">
+            <span className="text-sm font-medium text-gray-600 mt-2">
               Nova cartela
             </span>
           </button>
