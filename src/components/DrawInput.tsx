@@ -13,6 +13,24 @@ export function DrawInput({
   onClear,
   isValid,
 }: DrawInputProps) {
+  const handlePaste = (index: number) => (e: React.ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text');
+    const nums = pasted
+      .split(/[\s\n,;]+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0)
+      .map((s) => parseInt(s, 10))
+      .filter((n) => Number.isInteger(n) && n >= 1 && n <= 60);
+
+    nums.forEach((num, i) => {
+      const targetIndex = index + i;
+      if (targetIndex < 6) {
+        onSetNumber(targetIndex, num);
+      }
+    });
+  };
+
   return (
     <section className="max-w-xl mx-auto mb-8">
       <h2 className="text-xl font-semibold text-gray-800 mb-4">
@@ -30,6 +48,7 @@ export function DrawInput({
               onSetNumber(i, num);
             }}
             placeholder="00"
+            onPaste={handlePaste(i)}
           />
         ))}
       </div>

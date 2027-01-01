@@ -39,9 +39,13 @@ body {
 
 .board {
   background-color: var(--color-board-bg);
+  min-height: 0;
 }
 
 .cartela-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 140px;
   background-color: var(--color-card-bg);
   border: 1px solid var(--color-card-border);
   border-radius: 8px;

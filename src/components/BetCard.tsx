@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { isValidNumber } from '../utils/validate';
 
 const MIN_NUMBERS = 6;
@@ -24,15 +24,76 @@ export function BetCard({
   const drawSet = new Set(drawNumbers);
   const [newNum, setNewNum] = useState<number | ''>('');
 
-  const handleInputChange = (value: string) => {
-    const raw = value.replace(/\D/g, '');
-    setNewNum(raw === '' ? '' : parseInt(raw, 10));
+  const emptySlotCount = Math.max(0, MAX_NUMBERS - numbers.length);
+  const [emptyValues, setEmptyValues] = useState<string[]>(() =>
+    Array.from<string>({ length: emptySlotCount }).fill('')
+  );
+
+  // Sincroniza o tamanho quando a quantidade de slots vazios muda
+  if (emptyValues.length !== emptySlotCount) {
+    setEmptyValues(Array.from<string>({ length: emptySlotCount }).fill(''));
+  }
+
+  const extractNumbers = (text: string): number[] => {
+    return text
+      .split(/[\s\n,;]+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0)
+      .map((s) => parseInt(s, 10))
+      .filter((n) => isValidNumber(n));
   };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text');
+    const nums = extractNumbers(pasted);
+    fillEmptySlots(nums);
+  };
+
+  const fillEmptySlots = (nums: number[]) => {
+    const existingSet = new Set(numbers);
+    const toAdd: number[] = [];
+
+    for (const num of nums) {
+      if (numbers.length + toAdd.length >= MAX_NUMBERS) break;
+      if (existingSet.has(num) || toAdd.includes(num)) continue;
+      toAdd.push(num);
+    }
+
+    if (toAdd.length > 0) {
+      for (const n of toAdd) {
+        onAddNumber(id, n);
+      }
+      setEmptyValues(Array.from<string>({ length: Math.max(0, MAX_NUMBERS - numbers.length - toAdd.length) }).fill(''));
+      setNewNum('');
+    }
+  };
+
+  const handleEmptyChange = useCallback(
+    (index: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+      const raw = e.target.value.replace(/\D/g, '');
+      const next = [...emptyValues];
+      next[index] = raw === '' ? '' : raw;
+      setEmptyValues(next);
+      setNewNum(parseInt(raw, 10) || '');
+    },
+    [emptyValues]
+  );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
       handleAdd();
+    }
+    if (
+      !/^\d$/.test(e.key) &&
+      e.key !== 'Backspace' &&
+      e.key !== 'Tab' &&
+      e.key !== 'ArrowLeft' &&
+      e.key !== 'ArrowRight' &&
+      e.key !== 'Delete'
+    ) {
+      e.preventDefault();
     }
   };
 
@@ -42,6 +103,7 @@ export function BetCard({
     if (numbers.includes(newNum)) return;
     onAddNumber(id, newNum);
     setNewNum('');
+    setEmptyValues((prev) => prev.map((v) => (v === String(newNum) ? '' : v)));
   };
 
   const handleEditSlot = (original: number, e: React.FocusEvent<HTMLInputElement>) => {
@@ -89,8 +151,9 @@ export function BetCard({
         </button>
       </header>
 
-      {/* Slots de input (um por número, cada número editável) */}
+      {/* Slots de input: números preenchidos + slots vazios */}
       <div className="grid grid-cols-5 gap-2">
+        {/* Números já preenchidos (cada um é um input editável com botão remover) */}
         {numbers.map((n) => {
           const hit = drawSet.has(n);
           return (
@@ -98,16 +161,14 @@ export function BetCard({
               <input
                 type="text"
                 inputMode="numeric"
-                defaultValue={String(n).padStart(2, '0')}
+                value={String(n).padStart(2, '0')}
                 maxLength={2}
+                readOnly
                 onBlur={(e) => handleEditSlot(n, e)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                  // Permitir apenas dígitos
-                  if (!/^\d$/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Tab' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
-                    e.preventDefault();
-                  }
                 }}
+                onPaste={handlePaste}
                 className={`w-10 h-10 rounded-lg border text-center text-sm font-mono transition-all duration-200 ${
                   hit
                     ? 'bg-green-100 border-green-500 text-green-700 font-bold shadow-[0_0_0_3px_rgba(34,197,94,0.25)]'
@@ -141,20 +202,23 @@ export function BetCard({
           );
         })}
         {/* Slots vazios disponíveis para preencher */}
-        {Array.from({ length: MAX_NUMBERS - numbers.length }).map((_, i) => (
+        {emptyValues.map((_val, i) => (
           <div key={`empty-${i}`} className="flex flex-col items-center gap-1">
             <input
               type="text"
               inputMode="numeric"
               maxLength={2}
-              value={newNum === '' ? '' : String(newNum).padStart(2, '0')}
+              value={emptyValues[i]}
               placeholder="00"
-              onChange={(e) => handleInputChange(e.target.value)}
+              onChange={handleEmptyChange(i)}
               onKeyDown={handleKeyDown}
+              onPaste={handlePaste}
               disabled={numbers.length >= MAX_NUMBERS}
               className={`w-10 h-10 rounded-lg border text-center text-sm font-mono transition-all duration-200 ${
                 numbers.length >= MAX_NUMBERS
                   ? 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : emptyValues[i]
+                  ? 'border-accent bg-accent/10 text-gray-900'
                   : 'border-gray-500 focus:border-accent focus:ring-1 focus:ring-accent outline-none bg-white text-gray-900'
               }`}
             />
