@@ -7,6 +7,7 @@ interface BetListProps {
   onAddNumber: (betId: string, number: number) => void;
   onRemoveNumber: (betId: string, number: number) => void;
   onRemoveBet: (betId: string) => void;
+  getBetErrors: (betId: string) => { tooFew?: boolean; duplicates?: boolean; invalid?: boolean };
 }
 
 export function BetList({
@@ -16,6 +17,7 @@ export function BetList({
   onAddNumber,
   onRemoveNumber,
   onRemoveBet,
+  getBetErrors,
 }: BetListProps) {
   return (
     <section className="board flex-1 overflow-y-auto p-8 min-h-[400px]">
@@ -63,6 +65,7 @@ export function BetList({
               onAddNumber={onAddNumber}
               onRemoveNumber={onRemoveNumber}
               onRemoveBet={onRemoveBet}
+              errors={getBetErrors(bet.id)}
             />
           ))}
 

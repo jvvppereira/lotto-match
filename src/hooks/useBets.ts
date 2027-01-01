@@ -4,6 +4,9 @@ import {
   countMatches,
   prizeTier,
   formatNumber,
+  isValidNumber,
+  hasDuplicates,
+  MIN_BET_NUMBERS,
 } from '../utils/validate';
 
 export interface BetResult {
@@ -86,6 +89,19 @@ export function useBets() {
 
   const hasValidDraw = draw.length === 6 && new Set(draw).size === 6;
 
+  const getBetErrors = useCallback(
+    (betId: string): { tooFew?: boolean; duplicates?: boolean; invalid?: boolean } => {
+      const bet = bets.find((b) => b.id === betId);
+      if (!bet) return {};
+      const errors: { tooFew?: boolean; duplicates?: boolean; invalid?: boolean } = {};
+      if (bet.numbers.length < MIN_BET_NUMBERS) errors.tooFew = true;
+      if (hasDuplicates(bet.numbers)) errors.duplicates = true;
+      if (!bet.numbers.every(isValidNumber)) errors.invalid = true;
+      return errors;
+    },
+    [bets]
+  );
+
   return {
     bets,
     draw,
@@ -98,5 +114,6 @@ export function useBets() {
     clearDraw,
     clearBets,
     hasValidDraw,
+    getBetErrors,
   };
 }

@@ -1,6 +1,7 @@
 export const MIN_NUM = 1;
 export const MAX_NUM = 60;
 export const MIN_BET_NUMBERS = 6;
+export const MAX_NUMBERS = 15;
 export const DRAW_SIZE = 6;
 
 export function isValidNumber(n: number): boolean {
